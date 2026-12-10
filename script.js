@@ -4,17 +4,19 @@ const $ = (selector, root=document) => root.querySelector(selector);
 const $$ = (selector, root=document) => [...root.querySelectorAll(selector)];
 
 const sampleRecords = [
-  {id:"LL-10482",type:"Found",name:"Blue Hydro Flask",category:"Personal Items",description:"A blue insulated water bottle with a few small stickers near the bottom. Found beside the library study tables.",date:todayOffset(-1),location:"Main Library",reporter:"Jamie Cruz",email:"jamie@example.com",status:"Open",created:Date.now()-86400000,emoji:"🧴"},
-  {id:"LL-10481",type:"Lost",name:"Black Wireless Earbuds",category:"Electronics",description:"Small black earbuds in a matte black charging case. The case has a tiny scratch on the lid.",date:todayOffset(-2),location:"Computer Laboratory",reporter:"Alex Reyes",email:"alex@example.com",status:"Open",created:Date.now()-172800000,emoji:"🎧"},
-  {id:"LL-10480",type:"Found",name:"Student ID Lace",category:"Accessories",description:"A navy blue school ID lace with a small keychain attached. Turned in after class.",date:todayOffset(-3),location:"Building B, Room 204",reporter:"Taylor Santos",email:"taylor@example.com",status:"Pending Claim",created:Date.now()-259200000,emoji:"🎟️"},
-  {id:"LL-10479",type:"Lost",name:"Graphing Calculator",category:"School Supplies",description:"Dark gray scientific calculator with initials written on the back cover.",date:todayOffset(-4),location:"Math Building",reporter:"Morgan Lee",email:"morgan@example.com",status:"Open",created:Date.now()-345600000,emoji:"🧮"},
-  {id:"LL-10478",type:"Found",name:"Silver Wristwatch",category:"Accessories",description:"A silver wristwatch with a round face. Found near the campus garden benches.",date:todayOffset(-5),location:"Campus Garden",reporter:"Jordan Lim",email:"jordan@example.com",status:"Claimed",created:Date.now()-432000000,emoji:"⌚"},
-  {id:"LL-10477",type:"Lost",name:"Green Notebook",category:"School Supplies",description:"A forest green notebook with handwritten lecture notes and a name label inside.",date:todayOffset(-6),location:"Cafeteria",reporter:"Sam Garcia",email:"sam@example.com",status:"Open",created:Date.now()-518400000,emoji:"📗"}
+  {id:"LL-10482",type:"Found",name:"Blue Hydro Flask",category:"Personal Items",description:"A blue insulated water bottle with a few small stickers near the bottom. Found beside the library study tables.",date:todayOffset(-1),location:"Main Library",reporter:"Jamie Cruz",email:"jamie@example.com",status:"Open",created:Date.now()-86400000},
+  {id:"LL-10481",type:"Lost",name:"Black Wireless Earbuds",category:"Electronics",description:"Small black earbuds in a matte black charging case. The case has a tiny scratch on the lid.",date:todayOffset(-2),location:"Computer Laboratory",reporter:"Alex Reyes",email:"alex@example.com",status:"Open",created:Date.now()-172800000},
+  {id:"LL-10480",type:"Found",name:"Student ID Lace",category:"Accessories",description:"A navy blue school ID lace with a small keychain attached. Turned in after class.",date:todayOffset(-3),location:"Building B, Room 204",reporter:"Taylor Santos",email:"taylor@example.com",status:"Pending Claim",created:Date.now()-259200000},
+  {id:"LL-10479",type:"Lost",name:"Graphing Calculator",category:"School Supplies",description:"Dark gray scientific calculator with initials written on the back cover.",date:todayOffset(-4),location:"Math Building",reporter:"Morgan Lee",email:"morgan@example.com",status:"Open",created:Date.now()-345600000},
+  {id:"LL-10478",type:"Found",name:"Silver Wristwatch",category:"Accessories",description:"A silver wristwatch with a round face. Found near the campus garden benches.",date:todayOffset(-5),location:"Campus Garden",reporter:"Jordan Lim",email:"jordan@example.com",status:"Claimed",created:Date.now()-432000000},
+  {id:"LL-10477",type:"Lost",name:"Green Notebook",category:"School Supplies",description:"A forest green notebook with handwritten lecture notes and a name label inside.",date:todayOffset(-6),location:"Cafeteria",reporter:"Sam Garcia",email:"sam@example.com",status:"Open",created:Date.now()-518400000}
 ];
 
 let records = loadArray(STORAGE_KEY, null);
 let claims = loadArray(CLAIMS_KEY, []);
 if (!records) { records = sampleRecords; saveRecords(); }
+records.forEach(record => { delete record.emoji; });
+if (records.length) saveRecords();
 
 function todayOffset(days=0) {
   const d = new Date(); d.setDate(d.getDate()+days);
@@ -28,7 +30,6 @@ function saveRecords(){ try { localStorage.setItem(STORAGE_KEY, JSON.stringify(r
 function saveClaims(){ try { localStorage.setItem(CLAIMS_KEY, JSON.stringify(claims)); } catch(e){ showToast("Unable to save claim request."); } }
 function escapeHTML(value=""){ return String(value).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function makeId(prefix="LL"){ return `${prefix}-${Date.now().toString().slice(-6)}${Math.floor(Math.random()*90+10)}`; }
-function itemEmoji(category){ return ({Electronics:"🎧","Personal Items":"🧴",Accessories:"⌚","School Supplies":"📚",Clothing:"🧥",Others:"📦"})[category] || "📦"; }
 function statusClass(status){ return status==="Claimed"?"status-claimed":status==="Pending Claim"?"status-pending":"status-open"; }
 function typeClass(type){ return type==="Lost"?"type-lost":"type-found"; }
 function prettyDate(date){ if(!date)return "—"; return new Date(`${date}T00:00:00`).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}); }
@@ -58,7 +59,7 @@ function renderDashboard(){
   $("#statFound").textContent=records.filter(r=>r.type==="Found"&&r.status!=="Claimed").length;
   $("#statClaimed").textContent=records.filter(r=>r.status==="Claimed").length;
   const latest=[...records].sort((a,b)=>b.created-a.created).slice(0,5);
-  $("#recentItems").innerHTML=latest.length?latest.map(r=>`<div class="recent-item"><div class="item-thumb">${r.emoji||itemEmoji(r.category)}</div><div class="recent-main"><strong>${escapeHTML(r.name)}</strong><small>${escapeHTML(r.location)} · ${prettyDate(r.date)}</small></div><span class="status-pill ${statusClass(r.status)}">${escapeHTML(r.status)}</span></div>`).join(""):`<div class="empty-state"><span>📭</span><h3>No reports yet</h3><p>New reports will appear here.</p></div>`;
+  $("#recentItems").innerHTML=latest.length?latest.map(r=>`<div class="recent-item"><div class="item-thumb"></div><div class="recent-main"><strong>${escapeHTML(r.name)}</strong><small>${escapeHTML(r.location)} · ${prettyDate(r.date)}</small></div><span class="status-pill ${statusClass(r.status)}">${escapeHTML(r.status)}</span></div>`).join(""):`<div class="empty-state"><span>📭</span><h3>No reports yet</h3><p>New reports will appear here.</p></div>`;
 }
 
 function renderBrowse(){
@@ -69,7 +70,7 @@ function renderBrowse(){
 }
 function itemCard(r){
   const artClass=r.category==="Clothing"?"orange-art":r.category==="Accessories"?"purple-art":r.category==="Personal Items"?"green-art":"";
-  return `<article class="item-card"><div class="card-art ${artClass}"><span class="type-pill ${typeClass(r.type)}">${r.type} item</span><span>${r.emoji||itemEmoji(r.category)}</span></div><div class="card-body"><h3>${escapeHTML(r.name)}</h3><p class="card-desc">${escapeHTML(r.description)}</p><div class="card-meta"><span>⌖ ${escapeHTML(r.location)}</span><span>${prettyDate(r.date)}</span></div><div class="card-bottom"><span class="status-pill ${statusClass(r.status)}">${escapeHTML(r.status)}</span><button class="small-btn" data-view="${r.id}">View details →</button></div></div></article>`;
+  return `<article class="item-card"><div class="card-art ${artClass}"><span class="type-pill ${typeClass(r.type)}">${r.type} item</span><span></span></div><div class="card-body"><h3>${escapeHTML(r.name)}</h3><p class="card-desc">${escapeHTML(r.description)}</p><div class="card-meta"><span>⌖ ${escapeHTML(r.location)}</span><span>${prettyDate(r.date)}</span></div><div class="card-bottom"><span class="status-pill ${statusClass(r.status)}">${escapeHTML(r.status)}</span><button class="small-btn" data-view="${r.id}">View details →</button></div></div></article>`;
 }
 $("#searchInput").addEventListener("input",renderBrowse);
 ["typeFilter","categoryFilter","statusFilter"].forEach(id=>$("#"+id).addEventListener("change",renderBrowse));
@@ -82,7 +83,7 @@ $("#reportForm").addEventListener("submit",e=>{
   if(new Date(`${date}T00:00:00`)>new Date(`${todayOffset()}T23:59:59`)){message.textContent="The item date cannot be in the future.";return;}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){message.textContent="Please enter a valid email address.";return;}
   if(description.length<8){message.textContent="Please provide a little more detail (at least 8 characters).";return;}
-  const record={id:makeId(),type,name,category,description,date,location,reporter,email,status:"Open",created:Date.now(),emoji:itemEmoji(category)};
+  const record={id:makeId(),type,name,category,description,date,location,reporter,email,status:"Open",created:Date.now()};
   records.push(record);saveRecords();form.reset();$("#formMessage").textContent="";
   openConfirmation(record);renderDashboard();
 });
@@ -91,14 +92,14 @@ $("#reportForm [name=itemDate]").max=todayOffset();
 function openModal(content){$("#modalContent").innerHTML=content;$("#itemModal").classList.remove("hidden");document.body.style.overflow="hidden";}
 function closeModal(){$("#itemModal").classList.add("hidden");document.body.style.overflow="";}
 function openConfirmation(r){
-  openModal(`<div class="eyebrow">REPORT SUBMITTED</div><h2>You're helping an item find its way home!</h2><div class="detail-emoji">🎉</div><p class="muted">Your report has been saved successfully.</p><div class="detail-grid"><div><small>REFERENCE NUMBER</small><strong>${r.id}</strong></div><div><small>REPORT TYPE</small><strong>${r.type} item</strong></div><div><small>ITEM NAME</small><strong>${escapeHTML(r.name)}</strong></div><div><small>STATUS</small><strong>Open</strong></div></div><div class="modal-actions"><button class="secondary-btn" data-close-modal>Close</button><button class="primary-btn" data-modal-page="browse">Browse items →</button></div>`);
+  openModal(`<div class="eyebrow">REPORT SUBMITTED</div><h2>You're helping an item find its way home!</h2><p class="muted">Your report has been saved successfully.</p><div class="detail-grid"><div><small>REFERENCE NUMBER</small><strong>${r.id}</strong></div><div><small>REPORT TYPE</small><strong>${r.type} item</strong></div><div><small>ITEM NAME</small><strong>${escapeHTML(r.name)}</strong></div><div><small>STATUS</small><strong>Open</strong></div></div><div class="modal-actions"><button class="secondary-btn" data-close-modal>Close</button><button class="primary-btn" data-modal-page="browse">Browse items →</button></div>`);
 }
 document.addEventListener("click",e=>{const p=e.target.closest("[data-modal-page]");if(p){closeModal();navigate(p.dataset.modalPage);}});
 
 function openItem(id){
   const r=records.find(x=>x.id===id);if(!r)return;
   const claimButton=r.type==="Found"&&r.status!=="Claimed"?`<button class="primary-btn" data-claim="${r.id}">♡ Request to claim</button>`:"";
-  openModal(`<div class="eyebrow">${r.type.toUpperCase()} ITEM · ${escapeHTML(r.id)}</div><h2 id="modalTitle">${escapeHTML(r.name)}</h2><div class="detail-emoji">${r.emoji||itemEmoji(r.category)}</div><span class="status-pill ${statusClass(r.status)}">${escapeHTML(r.status)}</span><div class="detail-grid"><div><small>CATEGORY</small><strong>${escapeHTML(r.category)}</strong></div><div><small>DATE ${r.type==="Lost"?"LOST":"FOUND"}</small><strong>${prettyDate(r.date)}</strong></div><div><small>LOCATION</small><strong>${escapeHTML(r.location)}</strong></div><div><small>REPORTED BY</small><strong>${escapeHTML(r.reporter)}</strong></div></div><div class="detail-description">${escapeHTML(r.description)}</div><div class="modal-actions"><button class="secondary-btn" data-close-modal>Close</button>${claimButton}</div>`);
+  openModal(`<div class="eyebrow">${r.type.toUpperCase()} ITEM · ${escapeHTML(r.id)}</div><h2 id="modalTitle">${escapeHTML(r.name)}</h2><div class="detail-emoji"></div><span class="status-pill ${statusClass(r.status)}">${escapeHTML(r.status)}</span><div class="detail-grid"><div><small>CATEGORY</small><strong>${escapeHTML(r.category)}</strong></div><div><small>DATE ${r.type==="Lost"?"LOST":"FOUND"}</small><strong>${prettyDate(r.date)}</strong></div><div><small>LOCATION</small><strong>${escapeHTML(r.location)}</strong></div><div><small>REPORTED BY</small><strong>${escapeHTML(r.reporter)}</strong></div></div><div class="detail-description">${escapeHTML(r.description)}</div><div class="modal-actions"><button class="secondary-btn" data-close-modal>Close</button>${claimButton}</div>`);
 }
 document.addEventListener("click",e=>{const btn=e.target.closest("[data-claim]");if(btn)openClaimForm(btn.dataset.claim);});
 function openClaimForm(itemId){
@@ -117,7 +118,7 @@ function renderRecords(){
   const list=[...records].filter(r=>[r.name,r.id,r.location,r.reporter,r.type].join(" ").toLowerCase().includes(q)).sort((a,b)=>b.created-a.created);
   $("#recordsCount").textContent=`${list.length} ${list.length===1?"record":"records"}`;
   $("#recordsEmpty").classList.toggle("hidden",list.length>0);
-  $("#recordsTable").innerHTML=list.map(r=>`<tr><td><div class="table-item"><span class="table-thumb">${r.emoji||itemEmoji(r.category)}</span><span><strong>${escapeHTML(r.name)}</strong><br><small>${escapeHTML(r.id)}</small></span></div></td><td><span class="type-pill ${typeClass(r.type)}">${r.type}</span></td><td>${prettyDate(r.date)}</td><td>${escapeHTML(r.location)}</td><td><select class="status-select" data-status="${r.id}" aria-label="Update status for ${escapeHTML(r.name)}"><option ${r.status==="Open"?"selected":""}>Open</option><option ${r.status==="Pending Claim"?"selected":""}>Pending Claim</option><option ${r.status==="Claimed"?"selected":""}>Claimed</option></select></td><td class="actions-cell"><button class="icon-btn" title="Edit" aria-label="Edit ${escapeHTML(r.name)}" data-edit="${r.id}">✎</button><button class="icon-btn" title="Delete" aria-label="Delete ${escapeHTML(r.name)}" data-delete="${r.id}">⌫</button></td></tr>`).join("");
+  $("#recordsTable").innerHTML=list.map(r=>`<tr><td><div class="table-item"><span class="table-thumb"></span><span><strong>${escapeHTML(r.name)}</strong><br><small>${escapeHTML(r.id)}</small></span></div></td><td><span class="type-pill ${typeClass(r.type)}">${r.type}</span></td><td>${prettyDate(r.date)}</td><td>${escapeHTML(r.location)}</td><td><select class="status-select" data-status="${r.id}" aria-label="Update status for ${escapeHTML(r.name)}"><option ${r.status==="Open"?"selected":""}>Open</option><option ${r.status==="Pending Claim"?"selected":""}>Pending Claim</option><option ${r.status==="Claimed"?"selected":""}>Claimed</option></select></td><td class="actions-cell"><button class="icon-btn" title="Edit" aria-label="Edit ${escapeHTML(r.name)}" data-edit="${r.id}">✎</button><button class="icon-btn" title="Delete" aria-label="Delete ${escapeHTML(r.name)}" data-delete="${r.id}">⌫</button></td></tr>`).join("");
 }
 $("#recordsSearch").addEventListener("input",renderRecords);
 document.addEventListener("change",e=>{
@@ -130,7 +131,7 @@ document.addEventListener("click",e=>{
 function openEditForm(id){
   const r=records.find(x=>x.id===id);if(!r)return;
   openModal(`<div class="eyebrow">EDIT REPORT · ${r.id}</div><h2>Update item details</h2><form id="editForm" class="modal-form"><label class="field">Item name<input name="name" required maxlength="60" value="${escapeHTML(r.name)}"></label><label class="field">Category<select name="category">${["Electronics","Personal Items","Accessories","School Supplies","Clothing","Others"].map(c=>`<option ${r.category===c?"selected":""}>${c}</option>`).join("")}</select></label><label class="field">Description<textarea name="description" rows="3" required>${escapeHTML(r.description)}</textarea></label><label class="field">Location<input name="location" required value="${escapeHTML(r.location)}"></label><div class="modal-actions"><button type="button" class="secondary-btn" data-close-modal>Cancel</button><button class="primary-btn">Save changes</button></div></form>`);
-  $("#editForm").addEventListener("submit",e=>{e.preventDefault();const d=new FormData(e.currentTarget);r.name=String(d.get("name")).trim();r.category=d.get("category");r.description=String(d.get("description")).trim();r.location=String(d.get("location")).trim();r.emoji=itemEmoji(r.category);saveRecords();closeModal();renderRecords();renderDashboard();showToast("Record updated successfully.");});
+  $("#editForm").addEventListener("submit",e=>{e.preventDefault();const d=new FormData(e.currentTarget);r.name=String(d.get("name")).trim();r.category=d.get("category");r.description=String(d.get("description")).trim();r.location=String(d.get("location")).trim();saveRecords();closeModal();renderRecords();renderDashboard();showToast("Record updated successfully.");});
 }
 function deleteRecord(id){
   const r=records.find(x=>x.id===id);if(!r)return;
@@ -163,66 +164,98 @@ renderDashboard();
 
 
 document.addEventListener("DOMContentLoaded", function () {
-  const loginScreen = document.getElementById("loginScreen");
-  const app = document.querySelector(".app-shell");
-  const loginForm = document.getElementById("loginForm");
-  const gmailInput = document.getElementById("gmailInput");
-  const loginError = document.getElementById("loginError");
+  const loginScreen = $("#loginScreen");
+  const app = $(".app-shell");
+  const studentForm = $("#loginForm");
+  const adminForm = $("#adminLoginForm");
+  const loginError = $("#loginError");
+  const adminError = $("#adminLoginError");
+  const ADMIN_USERNAME = "admin";
+  const ADMIN_PASSWORD = "LostLink2026";
 
-  function updateUser(email) {
-    const username = email.split("@")[0];
-    const displayName = username
-      .replace(/[._-]/g, " ")
-      .replace(/\b\w/g, letter => letter.toUpperCase());
-
-    const initials = displayName
-      .split(" ")
-      .filter(Boolean)
-      .map(word => word[0])
-      .join("")
-      .substring(0, 2)
-      .toUpperCase();
-
-    // Update sidebar profile
-    document.querySelector(".profile strong").textContent = displayName;
-    document.querySelector(".profile small").textContent = "Student";
-    document.querySelector(".avatar").textContent = initials;
-
-    // Update top profile avatar
-    document.querySelector(".top-avatar").textContent = initials;
-
-    // Update dashboard greeting
-    document.querySelector(".welcome-row h1").textContent =
-      "Welcome, " + displayName + "! ✦";
+  function setProfile(label, role, initials) {
+    $(".profile strong").textContent = label;
+    $(".profile small").textContent = role;
+    $(".avatar").textContent = initials;
+    $(".top-avatar").textContent = initials;
   }
-
-  app.classList.add("login-locked");
-
-  const savedEmail = sessionStorage.getItem("lostlinkEmail");
-
-  if (savedEmail) {
-    updateUser(savedEmail);
+  function enterApp(role, email) {
+    sessionStorage.setItem("lostlinkRole", role);
+    if (email) sessionStorage.setItem("lostlinkEmail", email);
+    else sessionStorage.removeItem("lostlinkEmail");
+    if (role === "admin") {
+      setProfile("Administrator", "Administrator", "AD");
+    } else {
+      const username = email.split("@")[0];
+      const displayName = username.replace(/[._-]/g, " ").replace(/\b\w/g, letter => letter.toUpperCase());
+      const initials = displayName.split(" ").filter(Boolean).map(word => word[0]).join("").substring(0,2).toUpperCase();
+      setProfile(displayName, "Student", initials || "ST");
+      $(".welcome-row h1").textContent = "Welcome, " + displayName + "! ✦";
+    }
     loginScreen.style.display = "none";
     app.classList.remove("login-locked");
+    const isAdmin = role === "admin";
+    $$('[data-page="records"], [data-page="claims"]').forEach(el => {
+      el.classList.toggle("hidden", !isAdmin);
+    });
+    const claimsQuickAction = document.querySelector('.quick-action[data-page="claims"]');
+    if (claimsQuickAction) claimsQuickAction.classList.toggle("hidden", !isAdmin);
+    navigate("dashboard");
   }
-
-  loginForm.addEventListener("submit", function (event) {
+  function showLogin(mode) {
+    studentForm.classList.toggle("hidden", mode !== "student");
+    adminForm.classList.toggle("hidden", mode !== "admin");
+    $("#studentTab").classList.toggle("active", mode === "student");
+    $("#adminTab").classList.toggle("active", mode === "admin");
+    $("#loginIntro").textContent = mode === "admin" ? "Administrator access only." : "Enter your Gmail address to access the Lost and Found System.";
+  }
+  app.classList.add("login-locked");
+  $("#studentTab").addEventListener("click", () => showLogin("student"));
+  $("#adminTab").addEventListener("click", () => showLogin("admin"));
+  studentForm.addEventListener("submit", function (event) {
     event.preventDefault();
-
-    const email = gmailInput.value.trim().toLowerCase();
-
+    const email = $("#gmailInput").value.trim().toLowerCase();
     if (!/^[a-z0-9._%+-]+@gmail\.com$/i.test(email)) {
-      loginError.textContent =
-        "Please enter a valid Gmail address ending in @gmail.com.";
+      loginError.textContent = "Please enter a valid Gmail address ending in @gmail.com.";
       return;
     }
-
-    sessionStorage.setItem("lostlinkEmail", email);
-
-    updateUser(email);
-
     loginError.textContent = "";
-    loginScreen.style.display = "none";
-    app.classList.remove("login-locked");
+    enterApp("student", email);
   });
+  adminForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+    const username = $("#adminUsername").value.trim();
+    const password = $("#adminPassword").value;
+    if (username !== ADMIN_USERNAME || password !== ADMIN_PASSWORD) {
+      adminError.textContent = "Incorrect admin username or password.";
+      return;
+    }
+    adminError.textContent = "";
+    enterApp("admin");
+  });
+  $("#logoutBtn").addEventListener("click", function () {
+    sessionStorage.removeItem("lostlinkRole");
+    sessionStorage.removeItem("lostlinkEmail");
+    loginScreen.style.display = "flex";
+    app.classList.add("login-locked");
+    $("#gmailInput").value = "";
+    $("#adminUsername").value = "";
+    $("#adminPassword").value = "";
+    showLogin("student");
+  });
+
+  const savedRole = sessionStorage.getItem("lostlinkRole");
+  if (savedRole === "admin") enterApp("admin");
+  else if (savedRole === "student" && sessionStorage.getItem("lostlinkEmail")) enterApp("student", sessionStorage.getItem("lostlinkEmail"));
+  else showLogin("student");
 });
+
+const originalNavigate = navigate;
+navigate = function(page) {
+  const role = sessionStorage.getItem("lostlinkRole");
+  if ((page === "records" || page === "claims") && role !== "admin") {
+    showToast("Administrator login is required to access this page.");
+    return;
+  }
+  originalNavigate(page);
+};
