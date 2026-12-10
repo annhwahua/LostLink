@@ -16,20 +16,25 @@
   <div class="login-card">
     <div class="brand-mark">L</div>
     <h1>Welcome to LostLink!</h1>
-    <p>Enter your Gmail address to access the Lost and Found System.</p>
-
+    <p id="loginIntro">Enter your Gmail address to access the Lost and Found System.</p>
+    <div class="login-switch">
+      <button type="button" class="login-tab active" id="studentTab">Student Login</button>
+      <button type="button" class="login-tab" id="adminTab">Admin Login</button>
+    </div>
     <form id="loginForm">
       <label for="gmailInput">Gmail Address</label>
-      <input
-        type="email"
-        id="gmailInput"
-        placeholder="yourname@gmail.com"
-        required
-      >
+      <input type="email" id="gmailInput" placeholder="yourname@gmail.com" required>
       <p id="loginError"></p>
-      <button type="submit" class="primary-btn">
-        Continue →
-      </button>
+      <button type="submit" class="primary-btn">Continue as Student →</button>
+    </form>
+    <form id="adminLoginForm" class="hidden">
+      <label for="adminUsername">Admin Username</label>
+      <input type="text" id="adminUsername" placeholder="Username" required>
+      <label for="adminPassword">Admin Password</label>
+      <input type="password" id="adminPassword" placeholder="Password" required>
+      <p id="adminLoginError"></p>
+      <button type="submit" class="primary-btn">Login as Admin →</button>
+      <small class="admin-demo-hint">Demo credentials: admin / LostLink2026</small>
     </form>
     <small>LostLink · Campus Lost and Found</small>
   </div>
@@ -59,7 +64,7 @@
         <div class="profile">
           <div class="avatar">AD</div>
           <div><strong>Demo Admin</strong><small>Administrator</small></div>
-          <span class="profile-dots">•••</span>
+          <button class="logout-btn" id="logoutBtn" type="button">Log out</button>
         </div>
       </div>
     </aside>
